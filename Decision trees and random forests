@@ -1,0 +1,65 @@
+import matplotlib.pyplot as plt
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split, cross_val_score
+from sklearn.tree import DecisionTreeClassifier, plot_tree
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score, classification_report
+
+# Load Dataset
+iris = load_iris()
+X = iris.data
+y = iris.target
+
+# Split Dataset
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+
+dt = DecisionTreeClassifier(max_depth=3, random_state=42)
+dt.fit(X_train, y_train)
+
+dt_pred = dt.predict(X_test)
+
+print("Decision Tree Accuracy:", accuracy_score(y_test, dt_pred))
+print("\nDecision Tree Report:")
+print(classification_report(y_test, dt_pred))
+
+# Visualize Decision Tree
+plt.figure(figsize=(12,8))
+plot_tree(
+    dt,
+    feature_names=iris.feature_names,
+    class_names=iris.target_names,
+    filled=True
+)
+plt.title("Decision Tree")
+plt.show()
+
+rf = RandomForestClassifier(
+    n_estimators=100,
+    random_state=42
+)
+
+rf.fit(X_train, y_train)
+
+rf_pred = rf.predict(X_test)
+
+print("Random Forest Accuracy:", accuracy_score(y_test, rf_pred))
+print("\nRandom Forest Report:")
+print(classification_report(y_test, rf_pred))
+
+
+print("\nFeature Importance:")
+
+for feature, importance in zip(
+    iris.feature_names,
+    rf.feature_importances_
+):
+    print(f"{feature}: {importance:.4f}")
+
+
+scores = cross_val_score(rf, X, y, cv=5)
+
+print("\nCross Validation Scores:", scores)
+print("Average Accuracy:", scores.mean())
